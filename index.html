@@ -1,0 +1,2013 @@
+cat > /mnt/user-data/outputs/index.html << 'HTMLEOF'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ali Hamza — Software Engineer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ============================================================
+        RESET & ROOT
+        ============================================================ */
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        :root {
+            --bg:        #08080C;
+            --bg-panel:  #0E0F18;
+            --bg-card:   #12131C;
+            --border:    rgba(255,255,255,0.05);
+            --border-hi: rgba(0,240,255,0.25);
+            --cyan:      #00F0FF;
+            --cyan-dim:  rgba(0,240,255,0.55);
+            --cyan-glow: rgba(0,240,255,0.12);
+            --white:     #F0F4FF;
+            --muted:     rgba(200,210,240,0.48);
+            --text:      rgba(200,210,240,0.82);
+            --violet:    #8B5CF6;
+            --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --font-head: 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-head);
+            overflow-x: hidden;
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        /* ============================================================
+        FIXED BLUEPRINT GRID BACKGROUND
+        ============================================================ */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* noise grain */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+            opacity: .022;
+        }
+
+        /* ============================================================
+        CANVAS — CS PARTICLE BACKGROUND
+        ============================================================ */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            /* GPU-accelerate the canvas layer */
+            will-change: transform;
+            transform: translateZ(0);
+        }
+
+        /* ============================================================
+        SCROLLBAR
+        ============================================================ */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: rgba(0,240,255,0.25); border-radius: 2px; }
+
+        /* ============================================================
+        LAYOUT UTIL
+        ============================================================ */
+        .container {
+            max-width: 1180px;
+            margin: auto;
+            padding: 0 2.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        section { padding: 130px 0; }
+
+        /* ============================================================
+        REVEAL
+        ============================================================ */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.7s var(--ease-expo), transform 0.7s var(--ease-expo);
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .d1 { transition-delay: 0.08s; }
+        .d2 { transition-delay: 0.16s; }
+        .d3 { transition-delay: 0.24s; }
+        .d4 { transition-delay: 0.32s; }
+        .d5 { transition-delay: 0.40s; }
+
+        /* ============================================================
+        SECTION LABELS
+        ============================================================ */
+        .sec-tag {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: .65rem;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--cyan);
+            border: 1px solid rgba(0,240,255,0.22);
+            padding: .28rem 1rem;
+            border-radius: 100px;
+            margin-bottom: 1.1rem;
+        }
+
+        .sec-title {
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--white);
+            line-height: 1.1;
+            margin-bottom: .6rem;
+        }
+
+        .sec-sub {
+            color: var(--muted);
+            max-width: 500px;
+            font-size: .92rem;
+            line-height: 1.75;
+        }
+
+        .grad-text {
+            background: linear-gradient(120deg, var(--cyan) 0%, #60A5FA 60%, var(--violet) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ============================================================
+        DASHBOARD PANEL
+        ============================================================ */
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            transition: all 0.4s var(--ease-expo);
+        }
+        .panel:hover {
+            border-color: var(--border-hi);
+            box-shadow: 0 0 0 1px rgba(0,240,255,0.06), 0 20px 60px rgba(0,0,0,.5), 0 0 40px rgba(0,240,255,0.04);
+        }
+
+        /* ============================================================
+        BUTTONS
+        ============================================================ */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .55rem;
+            padding: .75rem 1.85rem;
+            border-radius: 100px;
+            font-family: var(--font-mono);
+            font-size: .78rem;
+            font-weight: 500;
+            text-decoration: none;
+            letter-spacing: .04em;
+            transition: all 0.4s var(--ease-expo);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            border: none;
+        }
+        .btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            transform: translateX(-120%);
+            transition: transform 0.55s var(--ease-expo);
+        }
+        .btn:hover::after { transform: translateX(120%); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, rgba(0,240,255,0.18), rgba(139,92,246,0.22));
+            color: var(--cyan);
+            border: 1px solid rgba(0,240,255,0.3);
+            box-shadow: 0 0 20px rgba(0,240,255,0.06);
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, rgba(0,240,255,0.26), rgba(139,92,246,0.30));
+            box-shadow: 0 0 32px rgba(0,240,255,0.16);
+            transform: translateY(-2px);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--border);
+        }
+        .btn-ghost:hover {
+            color: var(--white);
+            border-color: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+        }
+
+        .btn-sm { padding: .5rem 1.2rem; font-size: .72rem; }
+
+        /* ============================================================
+        NAVBAR
+        ============================================================ */
+        #navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: all 0.4s var(--ease-expo);
+        }
+
+        .nav-inner {
+            max-width: 1180px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 66px;
+            padding: 0 2.5rem;
+        }
+
+        #navbar.scrolled {
+            background: rgba(8,8,12,0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 40px rgba(0,0,0,0.5);
+        }
+
+        /* NAV LOGO — now contains avatar */
+        .nav-logo {
+            font-family: var(--font-head);
+            font-weight: 800;
+            font-size: 1.05rem;
+            letter-spacing: -0.02em;
+            text-decoration: none;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: .65rem;
+        }
+
+        /* Small circular nav avatar */
+        .nav-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 1.5px solid rgba(0,240,255,0.35);
+            flex-shrink: 0;
+            position: relative;
+            background: linear-gradient(145deg, #0d1220, #1a0d2e);
+            box-shadow: 0 0 10px rgba(0,240,255,0.2);
+            transition: box-shadow 0.35s var(--ease-expo), border-color 0.35s var(--ease-expo);
+        }
+        .nav-avatar:hover {
+            box-shadow: 0 0 18px rgba(0,240,255,0.4);
+            border-color: var(--cyan);
+        }
+        .nav-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            border-radius: 50%;
+        }
+        /* fallback initials if image missing */
+        .nav-avatar-fallback {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: .6rem;
+            font-weight: 600;
+            color: var(--cyan);
+            letter-spacing: .04em;
+        }
+
+        .logo-text-wrap {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+        .logo-name {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--white);
+        }
+        .logo-sub {
+            font-family: var(--font-mono);
+            font-size: .55rem;
+            color: var(--cyan);
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            opacity: .7;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: .15rem;
+            align-items: center;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--muted);
+            font-family: var(--font-mono);
+            font-size: .72rem;
+            letter-spacing: .04em;
+            padding: .45rem .9rem;
+            border-radius: 8px;
+            transition: all 0.3s var(--ease-expo);
+        }
+        .nav-links a:hover { color: var(--white); background: rgba(255,255,255,0.05); }
+
+        /* hamburger */
+        .nav-hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 6px;
+        }
+        .nav-hamburger span {
+            display: block;
+            width: 24px;
+            height: 1.5px;
+            background: var(--muted);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        /* ============================================================
+        HERO
+        ============================================================ */
+        #home {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 100px;
+            padding-bottom: 60px;
+            position: relative;
+        }
+
+        .hero-wrap {
+            max-width: 1180px;
+            margin: auto;
+            padding: 0 2.5rem;
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 5rem;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* left col */
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: .6rem;
+            font-family: var(--font-mono);
+            font-size: .68rem;
+            color: var(--cyan);
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            margin-bottom: 1.4rem;
+            opacity: 0;
+            animation: fadeUp .7s .05s var(--ease-expo) forwards;
+        }
+        .hero-eyebrow::before {
+            content: '';
+            width: 28px;
+            height: 1px;
+            background: var(--cyan);
+        }
+
+        .hero-name {
+            font-size: clamp(3.8rem, 9vw, 7.5rem);
+            font-weight: 800;
+            letter-spacing: -0.035em;
+            line-height: .95;
+            color: var(--white);
+            margin-bottom: 1.4rem;
+            opacity: 0;
+            animation: fadeUp .8s .12s var(--ease-expo) forwards;
+        }
+
+        .hero-role {
+            font-family: var(--font-mono);
+            font-size: .82rem;
+            color: var(--cyan-dim);
+            letter-spacing: .04em;
+            margin-bottom: 1.8rem;
+            opacity: 0;
+            animation: fadeUp .8s .2s var(--ease-expo) forwards;
+        }
+        .hero-role::before { content: '// '; color: rgba(0,240,255,0.3); }
+
+        .hero-desc {
+            max-width: 500px;
+            color: var(--muted);
+            font-size: .95rem;
+            line-height: 1.8;
+            margin-bottom: 2.4rem;
+            opacity: 0;
+            animation: fadeUp .8s .28s var(--ease-expo) forwards;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: .85rem;
+            flex-wrap: wrap;
+            opacity: 0;
+            animation: fadeUp .8s .36s var(--ease-expo) forwards;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 2.5rem;
+            margin-top: 3.5rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            opacity: 0;
+            animation: fadeUp .8s .44s var(--ease-expo) forwards;
+        }
+        .hero-stat-num {
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--white);
+            line-height: 1;
+        }
+        .hero-stat-num span { color: var(--cyan); }
+        .hero-stat-label {
+            font-family: var(--font-mono);
+            font-size: .62rem;
+            color: var(--muted);
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            margin-top: .25rem;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(22px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ============================================================
+        HERO VISUAL — ROBOT COLUMN
+        ============================================================ */
+        .hero-visual {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            animation: fadeUp .9s .2s var(--ease-expo) forwards;
+        }
+
+        /* outer decorative frame that stays static */
+        .hero-frame-static {
+            position: relative;
+            width: 380px;
+            height: 380px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* slow-spinning outer ring */
+        .frame-ring-outer {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 1px solid rgba(0,240,255,0.1);
+            animation: spinSlow 24s linear infinite;
+        }
+        .frame-ring-outer::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 12px var(--cyan), 0 0 28px var(--cyan);
+            transform: translateX(-50%);
+        }
+
+        /* counter-rotating mid ring */
+        .frame-ring-mid {
+            position: absolute;
+            inset: 28px;
+            border-radius: 50%;
+            border: 1px solid rgba(139,92,246,0.1);
+            animation: spinSlow 16s linear infinite reverse;
+        }
+        .frame-ring-mid::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 50%;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--violet);
+            box-shadow: 0 0 10px var(--violet), 0 0 20px var(--violet);
+            transform: translateX(-50%);
+        }
+
+        /* pulse rings */
+        .frame-pulse { position: absolute; border-radius: 50%; border: 1px solid rgba(0,240,255,0.06); animation: pulseRing 3.5s ease-in-out infinite; }
+        .frame-pulse:nth-child(1) { inset: -18px; animation-delay: 0s; }
+        .frame-pulse:nth-child(2) { inset: -36px; animation-delay: .75s; }
+        .frame-pulse:nth-child(3) { inset: -54px; animation-delay: 1.5s; }
+
+        /* corner brackets on the frame */
+        .frame-bracket {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+        }
+        .frame-bracket::before, .frame-bracket::after {
+            content: ''; position: absolute; background: var(--cyan);
+        }
+        .frame-bracket::before { width: 1.5px; height: 100%; top: 0; }
+        .frame-bracket::after  { width: 100%; height: 1.5px; top: 0; }
+        .frame-bracket.tl { top: -1px; left: -1px; }
+        .frame-bracket.tr { top: -1px; right: -1px; transform: scaleX(-1); }
+        .frame-bracket.bl { bottom: -1px; left: -1px; transform: scaleY(-1); }
+        .frame-bracket.br { bottom: -1px; right: -1px; transform: scale(-1); }
+
+        /* hud ticks */
+        .frame-tick {
+            position: absolute;
+            font-family: var(--font-mono);
+            font-size: .52rem;
+            color: rgba(0,240,255,0.3);
+            letter-spacing: .08em;
+        }
+        .frame-tick.tl { top: 8px; left: 8px; }
+        .frame-tick.tr { top: 8px; right: 8px; }
+        .frame-tick.bl { bottom: 8px; left: 8px; }
+        .frame-tick.br { bottom: 8px; right: 8px; }
+
+        /* The robot SVG wrapper — this rotates on mouse move */
+        .robot-wrap {
+            position: relative;
+            z-index: 5;
+            transform-style: preserve-3d;
+            transition: transform 0.12s linear;
+            will-change: transform;
+        }
+
+        .robot-wrap svg {
+            width: 260px;
+            height: 310px;
+            filter: drop-shadow(0 0 28px rgba(0,240,255,0.18));
+        }
+
+        /* ambient glow behind robot */
+        .robot-glow {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,240,255,0.09) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: glowPulse 3s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes glowPulse {
+            0%,100% { opacity: .6; transform: translate(-50%,-50%) scale(1); }
+            50% { opacity: 1; transform: translate(-50%,-50%) scale(1.15); }
+        }
+
+        @keyframes spinSlow { to { transform: rotate(360deg); } }
+        @keyframes pulseRing {
+            0%,100% { opacity: .4; }
+            50% { opacity: .06; }
+        }
+
+        /* ============================================================
+        ABOUT
+        ============================================================ */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 4rem;
+            margin-top: 4rem;
+            align-items: start;
+        }
+
+        .about-text p { color: var(--muted); margin-bottom: 1rem; font-size: .94rem; line-height: 1.8; }
+        .about-text h3 {
+            font-size: .72rem;
+            font-family: var(--font-mono);
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--cyan);
+            margin: 1.6rem 0 .5rem;
+        }
+
+        .about-cta { margin-top: 2rem; display: flex; gap: .75rem; flex-wrap: wrap; }
+
+        .info-stack { display: flex; flex-direction: column; gap: 1rem; }
+
+        .info-card { padding: 1.4rem 1.6rem; }
+        .info-card h4 { color: var(--white); font-size: .88rem; font-weight: 700; margin-bottom: .3rem; }
+        .info-card p { color: var(--muted); font-size: .83rem; }
+
+        .interest-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+        .tag {
+            font-family: var(--font-mono);
+            font-size: .64rem;
+            letter-spacing: .04em;
+            color: rgba(0,240,255,0.7);
+            border: 1px solid rgba(0,240,255,0.18);
+            padding: .22rem .75rem;
+            border-radius: 100px;
+            transition: all 0.35s var(--ease-expo);
+        }
+        .tag:hover { color: var(--cyan); border-color: rgba(0,240,255,0.45); box-shadow: 0 0 12px rgba(0,240,255,0.1); }
+
+        /* ============================================================
+        SKILLS + EXPERIENCE
+        ============================================================ */
+        #skills-exp { padding: 130px 0; }
+
+        .dual-header { margin-bottom: 4rem; }
+
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        .shelf-label {
+            font-family: var(--font-mono);
+            font-size: .6rem;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+        }
+        .shelf-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+        .skill-group { margin-bottom: 2rem; }
+        .skill-group-title {
+            font-family: var(--font-mono);
+            font-size: .6rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: rgba(0,240,255,0.4);
+            margin-bottom: .75rem;
+            padding-left: .2rem;
+        }
+
+        .tech-row { display: flex; flex-wrap: wrap; gap: .55rem; }
+
+        .tech-box {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .5rem .85rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            transition: all 0.4s var(--ease-expo);
+            cursor: default;
+        }
+        .tech-box:hover { border-color: rgba(0,240,255,0.3); background: rgba(0,240,255,0.04); transform: translateY(-2px); box-shadow: 0 0 20px rgba(0,240,255,0.08); }
+        .tech-box svg { width: 16px; height: 16px; flex-shrink: 0; }
+        .tech-box span { font-family: var(--font-mono); font-size: .68rem; color: var(--muted); transition: color 0.3s ease; white-space: nowrap; }
+        .tech-box:hover span { color: var(--white); }
+
+        /* experience rail */
+        .exp-rail { padding-left: 1.5rem; }
+
+        .exp-rail-header {
+            font-family: var(--font-mono);
+            font-size: .6rem;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+        }
+        .exp-rail-header::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+        .exp-track { position: relative; padding-left: 2rem; }
+        .exp-track::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, rgba(0,240,255,0.3) 10%, rgba(0,240,255,0.15) 60%, transparent);
+        }
+
+        .exp-node { position: relative; margin-bottom: 2.5rem; cursor: default; }
+        .exp-node:last-child { margin-bottom: 0; }
+
+        .exp-dot {
+            position: absolute;
+            left: -2.35rem;
+            top: .9rem;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1.5px solid rgba(0,240,255,0.3);
+            transition: all 0.4s var(--ease-expo);
+        }
+        .exp-node:hover .exp-dot { border-color: var(--cyan); box-shadow: 0 0 14px var(--cyan), 0 0 28px rgba(0,240,255,0.3); transform: scale(1.4); background: rgba(0,240,255,0.15); }
+
+        .exp-content { padding: 1.4rem 1.6rem; transition: all 0.4s var(--ease-expo); }
+        .exp-node:hover .exp-content { border-color: rgba(0,240,255,0.2); box-shadow: 0 0 30px rgba(0,240,255,0.05), 0 12px 40px rgba(0,0,0,0.4); transform: translateX(4px); }
+
+        .exp-date { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .06em; color: var(--cyan); border: 1px solid rgba(0,240,255,0.2); padding: .18rem .7rem; border-radius: 100px; display: inline-block; margin-bottom: .75rem; }
+        .exp-role { font-size: 1rem; font-weight: 700; color: var(--white); letter-spacing: -0.01em; margin-bottom: .2rem; transition: color 0.3s ease; }
+        .exp-node:hover .exp-role { color: var(--cyan); }
+        .exp-company { font-family: var(--font-mono); font-size: .7rem; color: rgba(139,92,246,0.8); margin-bottom: .75rem; }
+        .exp-desc { color: var(--muted); font-size: .85rem; line-height: 1.7; }
+
+        /* ============================================================
+        CV SECTION
+        ============================================================ */
+        #cv { padding: 130px 0; }
+
+        .cv-panel { margin-top: 3rem; overflow: hidden; }
+
+        .cv-actionbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.6rem;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .cv-meta { display: flex; align-items: center; gap: .85rem; }
+        .cv-meta-icon { width: 32px; height: 32px; background: rgba(0,240,255,0.08); border: 1px solid rgba(0,240,255,0.18); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .cv-meta-icon svg { width: 14px; height: 14px; }
+        .cv-file-name { font-family: var(--font-mono); font-size: .73rem; color: var(--white); }
+        .cv-file-name span { display: block; font-size: .6rem; color: var(--muted); margin-top: .1rem; }
+
+        .cv-embed { width: 100%; height: 720px; display: block; border: none; background: #0a0a0e; }
+
+        .cv-fallback { padding: 5rem 2rem; display: flex; flex-direction: column; align-items: center; gap: 1.2rem; text-align: center; }
+        .cv-fallback p { color: var(--muted); font-size: .88rem; }
+
+        /* ============================================================
+        PROJECTS
+        ============================================================ */
+        .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.4rem; margin-top: 4rem; }
+
+        .project-card { overflow: hidden; display: flex; flex-direction: column; }
+
+        .project-banner {
+            height: 150px;
+            background: linear-gradient(145deg, #0d1220, #150d25);
+            display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden; flex-shrink: 0;
+            transition: all 0.4s var(--ease-expo);
+        }
+        .project-banner::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(0,240,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,240,255,0.03) 1px, transparent 1px); background-size: 20px 20px; }
+        .project-banner::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,240,255,0.07) 0%, transparent 65%); opacity: 0; transition: opacity 0.4s var(--ease-expo); }
+        .project-card:hover .project-banner::after { opacity: 1; }
+
+        .project-icon { font-size: 2.8rem; position: relative; z-index: 1; transition: transform 0.4s var(--ease-expo); filter: drop-shadow(0 0 16px rgba(0,240,255,0.2)); }
+        .project-card:hover .project-icon { transform: scale(1.12); }
+
+        .project-body { padding: 1.4rem 1.6rem; display: flex; flex-direction: column; flex: 1; }
+
+        .project-title { font-size: .98rem; font-weight: 700; color: var(--white); letter-spacing: -0.01em; margin-bottom: .45rem; transition: color 0.35s var(--ease-expo); }
+        .project-card:hover .project-title { color: var(--cyan); }
+
+        .project-desc { color: var(--muted); font-size: .84rem; line-height: 1.65; margin-bottom: 1rem; flex: 1; }
+
+        .project-stack { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.1rem; }
+        .project-tag { font-family: var(--font-mono); font-size: .62rem; color: rgba(139,92,246,.8); border: 1px solid rgba(139,92,246,.22); padding: .2rem .65rem; border-radius: 6px; background: rgba(139,92,246,0.05); transition: all 0.35s var(--ease-expo); }
+        .project-card:hover .project-tag { border-color: rgba(139,92,246,.45); background: rgba(139,92,246,0.1); }
+
+        /* ============================================================
+        CONTACT
+        ============================================================ */
+        .contact-grid { display: grid; grid-template-columns: 360px 1fr; gap: 3rem; margin-top: 4rem; align-items: start; }
+
+        .contact-stack { display: flex; flex-direction: column; gap: .9rem; }
+
+        .contact-item { padding: 1.3rem 1.5rem; display: flex; align-items: center; gap: 1rem; transition: all 0.4s var(--ease-expo); }
+        .contact-item:hover { transform: translateX(4px); border-color: var(--border-hi); }
+
+        .contact-icon { width: 38px; height: 38px; border-radius: 10px; background: rgba(0,240,255,0.07); border: 1px solid rgba(0,240,255,0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.35s var(--ease-expo); }
+        .contact-item:hover .contact-icon { background: rgba(0,240,255,0.12); box-shadow: 0 0 18px rgba(0,240,255,0.12); }
+        .contact-icon svg { width: 16px; height: 16px; }
+
+        .contact-detail h4 { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--cyan); margin-bottom: .2rem; }
+        .contact-detail p { color: var(--muted); font-size: .86rem; }
+
+        /* form */
+        .contact-form { padding: 2rem; display: flex; flex-direction: column; gap: .9rem; }
+
+        .field-group { display: flex; flex-direction: column; gap: .35rem; }
+        .field-group label { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+        .field-group input, .field-group textarea {
+            width: 100%;
+            background: rgba(255,255,255,.025);
+            border: 1px solid var(--border);
+            padding: .85rem 1rem;
+            border-radius: 10px;
+            color: var(--white);
+            font-family: var(--font-head);
+            font-size: .88rem;
+            outline: none;
+            transition: all 0.35s var(--ease-expo);
+        }
+        .field-group input:focus, .field-group textarea:focus { border-color: rgba(0,240,255,0.35); background: rgba(0,240,255,0.025); box-shadow: 0 0 0 3px rgba(0,240,255,0.06); }
+        .field-group input::placeholder, .field-group textarea::placeholder { color: rgba(200,210,240,.22); }
+        .field-group textarea { min-height: 120px; resize: vertical; }
+
+        .btn-submit {
+            background: linear-gradient(135deg, rgba(0,240,255,0.18), rgba(139,92,246,0.22));
+            color: var(--cyan);
+            border: 1px solid rgba(0,240,255,0.3);
+            padding: .9rem 2rem;
+            border-radius: 100px;
+            cursor: pointer;
+            font-family: var(--font-mono);
+            font-size: .78rem;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s var(--ease-expo);
+            width: 100%;
+            margin-top: .3rem;
+        }
+        .btn-submit::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%); transform: translateX(-120%); transition: transform 0.5s var(--ease-expo); }
+        .btn-submit:hover::after { transform: translateX(120%); }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(0,240,255,0.15); }
+
+        /* ============================================================
+        FOOTER
+        ============================================================ */
+        footer {
+            padding: 2.5rem 2.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            position: relative;
+            z-index: 2;
+            max-width: 1180px;
+            margin: auto;
+        }
+
+        .footer-brand { font-weight: 800; letter-spacing: -0.02em; color: var(--white); }
+        .footer-brand span { color: var(--cyan); }
+
+        .footer-copy { font-family: var(--font-mono); font-size: .68rem; color: var(--muted); letter-spacing: .04em; }
+
+        /* ============================================================
+        RESPONSIVE
+        ============================================================ */
+        @media(max-width: 1024px) {
+            .hero-wrap { grid-template-columns: 1fr; }
+            .hero-visual { display: none; }
+            .matrix-grid { grid-template-columns: 1fr; }
+            .exp-rail { padding-left: 0; }
+            .contact-grid { grid-template-columns: 1fr; }
+            .about-grid { grid-template-columns: 1fr; }
+        }
+
+        @media(max-width: 768px) {
+            .container { padding: 0 1.5rem; }
+            section { padding: 90px 0; }
+            #skills-exp { padding: 90px 0; }
+            #cv { padding: 90px 0; }
+            .hero-wrap { padding: 0 1.5rem; }
+            .nav-links { display: none; }
+            .nav-hamburger { display: flex; }
+            .hero-name { font-size: clamp(3rem, 12vw, 5.5rem); }
+            .hero-stats { gap: 1.5rem; }
+            .projects-grid { grid-template-columns: 1fr; }
+            footer { flex-direction: column; text-align: center; padding: 2rem 1.5rem; }
+            .cv-embed { height: 480px; }
+            .contact-grid { gap: 2rem; }
+        }
+
+        @media(max-width: 480px) {
+            .hero-stats { flex-wrap: wrap; gap: 1.2rem; }
+            .tech-row { gap: .4rem; }
+        }
+
+        /* mobile nav overlay */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(8,8,12,0.97);
+            backdrop-filter: blur(24px);
+            z-index: 999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+        }
+        .mobile-nav.open { display: flex; }
+        .mobile-nav a { text-decoration: none; color: var(--muted); font-family: var(--font-mono); font-size: 1.1rem; letter-spacing: .06em; text-transform: uppercase; transition: color .3s ease; }
+        .mobile-nav a:hover { color: var(--cyan); }
+        .mobile-nav-close { position: absolute; top: 1.5rem; right: 2rem; font-family: var(--font-mono); font-size: .8rem; color: var(--muted); cursor: pointer; background: none; border: none; letter-spacing: .04em; }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    CANVAS — CS PARTICLE BACKGROUND (z-index 0, behind everything)
+    ============================================================ -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- ============================================================
+    MOBILE NAV OVERLAY
+    ============================================================ -->
+    <div class="mobile-nav" id="mobileNav">
+        <button class="mobile-nav-close" id="mobileClose">[ close ]</button>
+        <a href="#home"       onclick="closeMobile()">Home</a>
+        <a href="#about"      onclick="closeMobile()">About</a>
+        <a href="#skills-exp" onclick="closeMobile()">Skills</a>
+        <a href="#cv"         onclick="closeMobile()">CV</a>
+        <a href="#projects"   onclick="closeMobile()">Projects</a>
+        <a href="#contact"    onclick="closeMobile()">Contact</a>
+    </div>
+
+    <!-- ============================================================
+    NAVBAR — with small circular profile pic next to name
+    ============================================================ -->
+    <nav id="navbar">
+        <div class="nav-inner">
+            <a href="#home" class="nav-logo">
+                <!-- Small circular avatar — profile pic only appears here -->
+                <div class="nav-avatar">
+                    <img
+                        src="assets/images/profile-pic.jpg"
+                        alt="Ali Hamza"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    >
+                    <div class="nav-avatar-fallback" style="display:none;">AH</div>
+                </div>
+                <div class="logo-text-wrap">
+                    <span class="logo-name">Ali Hamza</span>
+                    <span class="logo-sub">Software Engineer</span>
+                </div>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#skills-exp">Skills</a></li>
+                <li><a href="#cv">CV</a></li>
+                <li><a href="#projects">Projects</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="nav-hamburger" id="hamburger" onclick="openMobile()">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============================================================
+    HERO
+    ============================================================ -->
+    <section id="home">
+        <div class="hero-wrap">
+
+            <!-- LEFT — Text content -->
+            <div class="hero-content">
+                <p class="hero-eyebrow">Available for opportunities</p>
+                <h1 class="hero-name">Ali<br><span class="grad-text">Hamza</span></h1>
+                <p class="hero-role">BSCS Student · Future Software Engineer</p>
+                <p class="hero-desc">
+                    Motivated Computer Science student at University of Central Punjab with a strong passion for software engineering, web development, artificial intelligence, and emerging technologies.
+                </p>
+                <div class="hero-cta">
+                    <a href="#projects" class="btn btn-primary">▶&nbsp; View Projects</a>
+                    <a href="#contact"  class="btn btn-ghost">Contact Me</a>
+                </div>
+                <div class="hero-stats">
+                    <div>
+                        <div class="hero-stat-num">4<span>th</span></div>
+                        <div class="hero-stat-label">Semester</div>
+                    </div>
+                    <div>
+                        <div class="hero-stat-num">4<span>+</span></div>
+                        <div class="hero-stat-label">Projects</div>
+                    </div>
+                    <div>
+                        <div class="hero-stat-num">3<span>+</span></div>
+                        <div class="hero-stat-label">Experiences</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT — Interactive 3D Robot (replaces profile pic) -->
+            <div class="hero-visual">
+                <div class="hero-frame-static">
+
+                    <!-- Pulse rings (behind everything) -->
+                    <div class="frame-pulse"></div>
+                    <div class="frame-pulse"></div>
+                    <div class="frame-pulse"></div>
+
+                    <!-- Spinning decorative rings -->
+                    <div class="frame-ring-outer"></div>
+                    <div class="frame-ring-mid"></div>
+
+                    <!-- Corner brackets -->
+                    <div class="frame-bracket tl"></div>
+                    <div class="frame-bracket tr"></div>
+                    <div class="frame-bracket bl"></div>
+                    <div class="frame-bracket br"></div>
+
+                    <!-- HUD tick labels -->
+                    <span class="frame-tick tl">SYS_ONLINE</span>
+                    <span class="frame-tick tr">v2.0.26</span>
+                    <span class="frame-tick bl">BOT_ACTIVE</span>
+                    <span class="frame-tick br">LHR·PK</span>
+
+                    <!-- Ambient glow behind robot -->
+                    <div class="robot-glow"></div>
+
+                    <!-- Robot SVG — mouse-tracked -->
+                    <div class="robot-wrap" id="robotWrap">
+                        <svg viewBox="0 0 260 310" fill="none" xmlns="http://www.w3.org/2000/svg" id="robotSvg">
+                            <defs>
+                                <!-- Main body gradient -->
+                                <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#1A1D2E"/>
+                                    <stop offset="100%" stop-color="#0D0E18"/>
+                                </linearGradient>
+                                <!-- Cyan glow filter -->
+                                <filter id="cyanGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feGaussianBlur stdDeviation="3" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                                <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+                                    <feGaussianBlur stdDeviation="6" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                                <!-- Eye glow filter -->
+                                <filter id="eyeGlow" x="-100%" y="-100%" width="300%" height="300%">
+                                    <feGaussianBlur stdDeviation="4" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                                <!-- Visor gradient -->
+                                <linearGradient id="visorGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#001A1C" stop-opacity="0.9"/>
+                                    <stop offset="100%" stop-color="#00080A" stop-opacity="0.98"/>
+                                </linearGradient>
+                                <!-- Chest panel gradient -->
+                                <linearGradient id="chestGrad" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#161825"/>
+                                    <stop offset="100%" stop-color="#0C0D16"/>
+                                </linearGradient>
+                                <!-- Antenna gradient -->
+                                <linearGradient id="antGrad" x1="0" y1="1" x2="0" y2="0">
+                                    <stop offset="0%" stop-color="#222438"/>
+                                    <stop offset="100%" stop-color="#2a2c48"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- ─── ANTENNA ─── -->
+                            <rect x="127" y="14" width="6" height="32" rx="3" fill="url(#antGrad)" stroke="rgba(0,240,255,0.2)" stroke-width="1"/>
+                            <!-- Antenna tip orb -->
+                            <circle cx="130" cy="10" r="7" fill="#0D1018" stroke="#00F0FF" stroke-width="1.2" filter="url(#cyanGlow)"/>
+                            <circle cx="130" cy="10" r="4" fill="#00F0FF" opacity="0.9" filter="url(#eyeGlow)">
+                                <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2s" repeatCount="indefinite"/>
+                                <animate attributeName="r" values="4;3;4" dur="2s" repeatCount="indefinite"/>
+                            </circle>
+                            <!-- Antenna rings -->
+                            <circle cx="130" cy="10" r="9" fill="none" stroke="rgba(0,240,255,0.2)" stroke-width="1">
+                                <animate attributeName="r" values="9;13;9" dur="2s" repeatCount="indefinite"/>
+                                <animate attributeName="opacity" values="0.5;0;0.5" dur="2s" repeatCount="indefinite"/>
+                            </circle>
+
+                            <!-- ─── NECK ─── -->
+                            <rect x="118" y="44" width="24" height="12" rx="4" fill="#131520" stroke="rgba(0,240,255,0.12)" stroke-width="1"/>
+                            <!-- neck segments -->
+                            <rect x="121" y="46" width="4" height="8" rx="2" fill="rgba(0,240,255,0.08)"/>
+                            <rect x="128" y="46" width="4" height="8" rx="2" fill="rgba(0,240,255,0.08)"/>
+                            <rect x="135" y="46" width="4" height="8" rx="2" fill="rgba(0,240,255,0.08)"/>
+
+                            <!-- ─── HEAD ─── -->
+                            <!-- Head outer shell -->
+                            <rect x="60" y="52" width="140" height="110" rx="20" fill="url(#bodyGrad)" stroke="rgba(0,240,255,0.18)" stroke-width="1.5"/>
+                            <!-- Head top edge highlight -->
+                            <rect x="62" y="52" width="136" height="3" rx="1.5" fill="rgba(0,240,255,0.08)"/>
+                            <!-- Side panel details -->
+                            <rect x="62" y="68" width="14" height="60" rx="4" fill="#0E1020" stroke="rgba(0,240,255,0.1)" stroke-width="1"/>
+                            <rect x="184" y="68" width="14" height="60" rx="4" fill="#0E1020" stroke="rgba(0,240,255,0.1)" stroke-width="1"/>
+                            <!-- Side panel inner lines -->
+                            <line x1="66" y1="76" x2="66" y2="120" stroke="rgba(0,240,255,0.15)" stroke-width="1"/>
+                            <line x1="194" y1="76" x2="194" y2="120" stroke="rgba(0,240,255,0.15)" stroke-width="1"/>
+                            <!-- side small lights -->
+                            <circle cx="69" cy="82" r="3" fill="#00F0FF" opacity="0.5">
+                                <animate attributeName="opacity" values="0.5;0.1;0.5" dur="3s" repeatCount="indefinite"/>
+                            </circle>
+                            <circle cx="69" cy="94" r="3" fill="#8B5CF6" opacity="0.5">
+                                <animate attributeName="opacity" values="0.5;0.1;0.5" dur="2.3s" repeatCount="indefinite"/>
+                            </circle>
+                            <circle cx="191" cy="82" r="3" fill="#00F0FF" opacity="0.5">
+                                <animate attributeName="opacity" values="0.5;0.1;0.5" dur="3.4s" repeatCount="indefinite"/>
+                            </circle>
+                            <circle cx="191" cy="94" r="3" fill="#8B5CF6" opacity="0.5">
+                                <animate attributeName="opacity" values="0.5;0.1;0.5" dur="2.6s" repeatCount="indefinite"/>
+                            </circle>
+
+                            <!-- ─── VISOR (main face panel) ─── -->
+                            <rect x="76" y="66" width="108" height="68" rx="10" fill="url(#visorGrad)" stroke="rgba(0,240,255,0.3)" stroke-width="1.2"/>
+                            <!-- visor scan line -->
+                            <rect x="77" y="66" width="106" height="3" rx="1" fill="rgba(0,240,255,0.12)">
+                                <animateTransform attributeName="transform" type="translate" values="0,0;0,62;0,0" dur="3s" repeatCount="indefinite"/>
+                                <animate attributeName="opacity" values="0.7;0;0.7" dur="3s" repeatCount="indefinite"/>
+                            </rect>
+                            <!-- visor inner glow -->
+                            <rect x="78" y="68" width="104" height="64" rx="8" fill="none" stroke="rgba(0,240,255,0.06)" stroke-width="3"/>
+
+                            <!-- ─── EYES ─── -->
+                            <!-- Eye sockets -->
+                            <rect x="86" y="78" width="34" height="22" rx="7" fill="#070910" stroke="rgba(0,240,255,0.2)" stroke-width="1"/>
+                            <rect x="140" y="78" width="34" height="22" rx="7" fill="#070910" stroke="rgba(0,240,255,0.2)" stroke-width="1"/>
+
+                            <!-- Left eye glow outer -->
+                            <rect x="88" y="80" width="30" height="18" rx="5" fill="rgba(0,240,255,0.06)"/>
+                            <!-- Right eye glow outer -->
+                            <rect x="142" y="80" width="30" height="18" rx="5" fill="rgba(0,240,255,0.06)"/>
+
+                            <!-- Left eye bright bar — the actual tracked "iris" -->
+                            <rect id="eyeL" x="91" y="84" width="24" height="10" rx="4" fill="#00F0FF" filter="url(#eyeGlow)" opacity="0.9">
+                                <animate attributeName="opacity" values="0.9;0.7;0.9" dur="4s" repeatCount="indefinite"/>
+                            </rect>
+                            <!-- Right eye bright bar -->
+                            <rect id="eyeR" x="145" y="84" width="24" height="10" rx="4" fill="#00F0FF" filter="url(#eyeGlow)" opacity="0.9">
+                                <animate attributeName="opacity" values="0.9;0.7;0.9" dur="4s" repeatCount="indefinite"/>
+                            </rect>
+
+                            <!-- Eye inner highlight specks -->
+                            <rect x="95" y="86" width="6" height="3" rx="1.5" fill="rgba(255,255,255,0.6)"/>
+                            <rect x="149" y="86" width="6" height="3" rx="1.5" fill="rgba(255,255,255,0.6)"/>
+
+                            <!-- Eye dot pupils -->
+                            <circle id="pupilL" cx="103" cy="89" r="4" fill="#003035" stroke="#00F0FF" stroke-width="1"/>
+                            <circle id="pupilR" cx="157" cy="89" r="4" fill="#003035" stroke="#00F0FF" stroke-width="1"/>
+                            <!-- Pupil reflections -->
+                            <circle cx="105" cy="87" r="1.5" fill="rgba(255,255,255,0.8)"/>
+                            <circle cx="159" cy="87" r="1.5" fill="rgba(255,255,255,0.8)"/>
+
+                            <!-- ─── NOSE BRIDGE / MID SENSOR ─── -->
+                            <rect x="125" y="88" width="10" height="6" rx="2" fill="#0E1020" stroke="rgba(0,240,255,0.15)" stroke-width="1"/>
+                            <circle cx="130" cy="91" r="2" fill="#00F0FF" opacity="0.4">
+                                <animate attributeName="opacity" values="0.4;0.1;0.4" dur="1.5s" repeatCount="indefinite"/>
+                            </circle>
+
+                            <!-- ─── MOUTH / SPEAKER GRILLE ─── -->
+                            <rect x="88" y="112" width="84" height="18" rx="6" fill="#070910" stroke="rgba(0,240,255,0.2)" stroke-width="1"/>
+                            <!-- Speaker slots -->
+                            <rect x="96" y="116" width="6" height="10" rx="2" fill="rgba(0,240,255,0.2)"/>
+                            <rect x="106" y="116" width="6" height="10" rx="2" fill="rgba(0,240,255,0.25)"/>
+                            <rect x="116" y="116" width="6" height="10" rx="2" fill="rgba(0,240,255,0.3)"/>
+                            <rect x="126" y="116" width="8" height="10" rx="2" fill="rgba(0,240,255,0.4)"/>
+                            <rect x="138" y="116" width="6" height="10" rx="2" fill="rgba(0,240,255,0.3)"/>
+                            <rect x="148" y="116" width="6" height="10" rx="2" fill="rgba(0,240,255,0.25)"/>
+                            <rect x="158" y="116" width="6" height="10" rx="2" fill="rgba(0,240,255,0.2)"/>
+                            <!-- Speaker bar audio animation -->
+                            <rect x="116" y="119" width="6" height="7" rx="2" fill="#00F0FF" opacity="0.5">
+                                <animate attributeName="height" values="7;4;7;2;7" dur="0.9s" repeatCount="indefinite"/>
+                                <animate attributeName="y" values="119;121;119;122;119" dur="0.9s" repeatCount="indefinite"/>
+                            </rect>
+                            <rect x="126" y="118" width="8" height="8" rx="2" fill="#00F0FF" opacity="0.7">
+                                <animate attributeName="height" values="8;3;8;5;8" dur="0.7s" repeatCount="indefinite"/>
+                                <animate attributeName="y" values="118;121;118;120;118" dur="0.7s" repeatCount="indefinite"/>
+                            </rect>
+                            <rect x="138" y="120" width="6" height="6" rx="2" fill="#00F0FF" opacity="0.5">
+                                <animate attributeName="height" values="6;2;6;4;6" dur="1.1s" repeatCount="indefinite"/>
+                                <animate attributeName="y" values="120;122;120;121;120" dur="1.1s" repeatCount="indefinite"/>
+                            </rect>
+
+                            <!-- ─── SHOULDERS ─── -->
+                            <!-- Left shoulder -->
+                            <rect x="22" y="172" width="52" height="80" rx="14" fill="url(#bodyGrad)" stroke="rgba(0,240,255,0.14)" stroke-width="1.2"/>
+                            <rect x="26" y="178" width="44" height="4" rx="2" fill="rgba(0,240,255,0.08)"/>
+                            <rect x="30" y="190" width="36" height="2" rx="1" fill="rgba(0,240,255,0.06)"/>
+                            <circle cx="48" cy="210" r="8" fill="#0A0C16" stroke="rgba(0,240,255,0.18)" stroke-width="1"/>
+                            <circle cx="48" cy="210" r="4" fill="rgba(0,240,255,0.1)"/>
+                            <!-- Right shoulder -->
+                            <rect x="186" y="172" width="52" height="80" rx="14" fill="url(#bodyGrad)" stroke="rgba(0,240,255,0.14)" stroke-width="1.2"/>
+                            <rect x="190" y="178" width="44" height="4" rx="2" fill="rgba(0,240,255,0.08)"/>
+                            <rect x="194" y="190" width="36" height="2" rx="1" fill="rgba(0,240,255,0.06)"/>
+                            <circle cx="212" cy="210" r="8" fill="#0A0C16" stroke="rgba(0,240,255,0.18)" stroke-width="1"/>
+                            <circle cx="212" cy="210" r="4" fill="rgba(0,240,255,0.1)"/>
+
+                            <!-- ─── TORSO ─── -->
+                            <rect x="72" y="160" width="116" height="130" rx="18" fill="url(#bodyGrad)" stroke="rgba(0,240,255,0.15)" stroke-width="1.5"/>
+                            <!-- Torso top highlight -->
+                            <rect x="74" y="161" width="112" height="3" rx="1.5" fill="rgba(0,240,255,0.07)"/>
+
+                            <!-- ─── CHEST PANEL ─── -->
+                            <rect x="86" y="174" width="88" height="64" rx="10" fill="url(#chestGrad)" stroke="rgba(0,240,255,0.2)" stroke-width="1"/>
+
+                            <!-- Chest display — horizontal bars / EQ -->
+                            <rect x="94" y="182" width="72" height="3" rx="1.5" fill="rgba(0,240,255,0.3)">
+                                <animate attributeName="width" values="72;40;72;55;72" dur="2s" repeatCount="indefinite"/>
+                            </rect>
+                            <rect x="94" y="189" width="72" height="3" rx="1.5" fill="rgba(139,92,246,0.3)">
+                                <animate attributeName="width" values="72;65;20;72;72" dur="1.5s" repeatCount="indefinite"/>
+                            </rect>
+                            <rect x="94" y="196" width="72" height="3" rx="1.5" fill="rgba(0,240,255,0.25)">
+                                <animate attributeName="width" values="72;50;72;30;72" dur="2.5s" repeatCount="indefinite"/>
+                            </rect>
+                            <rect x="94" y="203" width="72" height="3" rx="1.5" fill="rgba(96,165,250,0.3)">
+                                <animate attributeName="width" values="72;72;35;72;50" dur="1.8s" repeatCount="indefinite"/>
+                            </rect>
+
+                            <!-- Chest indicator lights row -->
+                            <circle cx="100" cy="218" r="4" fill="#00F0FF">
+                                <animate attributeName="opacity" values="1;0.2;1" dur="1.2s" repeatCount="indefinite"/>
+                            </circle>
+                            <circle cx="116" cy="218" r="4" fill="#8B5CF6">
+                                <animate attributeName="opacity" values="0.3;1;0.3" dur="1.6s" repeatCount="indefinite"/>
+                            </circle>
+                            <circle cx="130" cy="218" r="5" fill="#00F0FF" filter="url(#cyanGlow)">
+                                <animate attributeName="r" values="5;3.5;5" dur="2s" repeatCount="indefinite"/>
+                                <animate attributeName="opacity" values="1;0.5;1" dur="2s" repeatCount="indefinite"/>
+                            </circle>
+                            <circle cx="144" cy="218" r="4" fill="#60A5FA">
+                                <animate attributeName="opacity" values="0.5;1;0.5" dur="1.4s" repeatCount="indefinite"/>
+                            </circle>
+                            <circle cx="158" cy="218" r="4" fill="#00F0FF">
+                                <animate attributeName="opacity" values="1;0.2;1" dur="1s" repeatCount="indefinite"/>
+                            </circle>
+
+                            <!-- ─── LOWER TORSO ACCENT ─── -->
+                            <rect x="88" y="244" width="84" height="8" rx="3" fill="#0A0C18" stroke="rgba(0,240,255,0.1)" stroke-width="1"/>
+                            <rect x="100" y="246" width="60" height="4" rx="2" fill="rgba(0,240,255,0.08)"/>
+
+                            <!-- torso side vents -->
+                            <rect x="74" y="200" width="10" height="3" rx="1.5" fill="rgba(0,240,255,0.1)"/>
+                            <rect x="74" y="207" width="10" height="3" rx="1.5" fill="rgba(0,240,255,0.1)"/>
+                            <rect x="74" y="214" width="10" height="3" rx="1.5" fill="rgba(0,240,255,0.1)"/>
+                            <rect x="176" y="200" width="10" height="3" rx="1.5" fill="rgba(0,240,255,0.1)"/>
+                            <rect x="176" y="207" width="10" height="3" rx="1.5" fill="rgba(0,240,255,0.1)"/>
+                            <rect x="176" y="214" width="10" height="3" rx="1.5" fill="rgba(0,240,255,0.1)"/>
+
+                            <!-- ─── ARMS ─── -->
+                            <!-- Left arm -->
+                            <rect x="28" y="254" width="40" height="34" rx="10" fill="url(#bodyGrad)" stroke="rgba(0,240,255,0.12)" stroke-width="1"/>
+                            <rect x="33" y="258" width="30" height="3" rx="1.5" fill="rgba(0,240,255,0.08)"/>
+                            <rect x="33" y="264" width="20" height="3" rx="1.5" fill="rgba(0,240,255,0.06)"/>
+                            <!-- Left hand/claw -->
+                            <rect x="30" y="286" width="14" height="12" rx="4" fill="#0A0C18" stroke="rgba(0,240,255,0.15)" stroke-width="1"/>
+                            <rect x="48" y="286" width="14" height="12" rx="4" fill="#0A0C18" stroke="rgba(0,240,255,0.15)" stroke-width="1"/>
+
+                            <!-- Right arm -->
+                            <rect x="192" y="254" width="40" height="34" rx="10" fill="url(#bodyGrad)" stroke="rgba(0,240,255,0.12)" stroke-width="1"/>
+                            <rect x="197" y="258" width="30" height="3" rx="1.5" fill="rgba(0,240,255,0.08)"/>
+                            <rect x="197" y="264" width="20" height="3" rx="1.5" fill="rgba(0,240,255,0.06)"/>
+                            <!-- Right hand/claw -->
+                            <rect x="192" y="286" width="14" height="12" rx="4" fill="#0A0C18" stroke="rgba(0,240,255,0.15)" stroke-width="1"/>
+                            <rect x="210" y="286" width="14" height="12" rx="4" fill="#0A0C18" stroke="rgba(0,240,255,0.15)" stroke-width="1"/>
+
+                            <!-- ─── BOTTOM EDGE SHADOW ─── -->
+                            <ellipse cx="130" cy="300" rx="70" ry="8" fill="rgba(0,0,0,0.4)"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================================
+    ABOUT
+    ============================================================ -->
+    <section id="about">
+        <div class="container">
+
+            <span class="sec-tag reveal">About</span>
+            <h2 class="sec-title reveal d1">Who I <span class="grad-text">Am</span></h2>
+
+            <div class="about-grid">
+
+                <div class="about-text reveal d2">
+                    <p>
+                        I'm a Computer Science student at University of Central Punjab passionate about software engineering, AI, and modern web technologies.
+                    </p>
+                    <h3>My Passion</h3>
+                    <p>
+                        I enjoy building elegant digital experiences and solving real-world problems through technology.
+                    </p>
+                    <h3>Career Goal</h3>
+                    <p>
+                        To become a professional full-stack software engineer contributing to impactful digital products.
+                    </p>
+                    <div class="about-cta">
+                        <a href="assets/my-cv.pdf" target="_blank" class="btn btn-primary">📄&nbsp; View CV</a>
+                        <a href="#contact" class="btn btn-ghost">Get In Touch</a>
+                    </div>
+                </div>
+
+                <div class="info-stack reveal d3">
+                    <div class="panel info-card">
+                        <h4>University of Central Punjab</h4>
+                        <p>BSCS · 4th Semester</p>
+                    </div>
+                    <div class="panel info-card">
+                        <h4>KIPS Boys College Multan</h4>
+                        <p>FSC Pre-Medical</p>
+                    </div>
+                    <div class="panel info-card">
+                        <h4>Interests</h4>
+                        <div class="interest-tags">
+                            <span class="tag">Web Development</span>
+                            <span class="tag">AI</span>
+                            <span class="tag">Machine Learning</span>
+                            <span class="tag">Software Engineering</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================================
+    SKILLS + EXPERIENCE DUAL MATRIX
+    ============================================================ -->
+    <section id="skills-exp">
+        <div class="container">
+
+            <div class="dual-header">
+                <span class="sec-tag reveal">Skills & Experience</span>
+                <h2 class="sec-title reveal d1">Tech Stack &amp; <span class="grad-text">Timeline</span></h2>
+                <p class="sec-sub reveal d2">A modular breakdown of my technical capabilities alongside my professional journey.</p>
+            </div>
+
+            <div class="matrix-grid">
+
+                <!-- ===== LEFT: Skills Shelf ===== -->
+                <div class="skills-shelf reveal d2">
+
+                    <div class="shelf-label">Technical Assets</div>
+
+                    <!-- Core Languages -->
+                    <div class="skill-group">
+                        <div class="skill-group-title">Core Languages</div>
+                        <div class="tech-row">
+                            <div class="tech-box">
+                                <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="3" fill="#F7DF1E" opacity="0.9"/><text x="5" y="18" font-family="Arial" font-size="10" font-weight="bold" fill="#000">JS</text></svg>
+                                <span>JavaScript</span>
+                            </div>
+                            <div class="tech-box">
+                                <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="3" fill="#3178C6" opacity="0.9"/><text x="4.5" y="18" font-family="Arial" font-size="9.5" font-weight="bold" fill="#fff">TS</text></svg>
+                                <span>TypeScript</span>
+                            </div>
+                            <div class="tech-box">
+                                <svg viewBox="0 0 24 24" fill="none"><path d="M12 2C8.5 2 8 3.5 8 5v2h4v.5H6C4.3 7.5 3 8.8 3 11.5s1.2 4 3 4h1.5v-2c0-1.8 1.3-2.5 3-2.5h3c1.5 0 2.5-.8 2.5-2.5V5c0-1.7-1.3-3-3.5-3H12zm-1.5 2c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1z" fill="#3776AB"/><path d="M12 22c3.5 0 4-1.5 4-3v-2h-4v-.5h6c1.7 0 3-1.3 3-4s-1.2-4-3-4h-1.5v2c0 1.8-1.3 2.5-3 2.5H11c-1.5 0-2.5.8-2.5 2.5V19c0 1.7 1.3 3 3.5 3zm1.5-2c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1z" fill="#FFD43B"/></svg>
+                                <span>Python</span>
+                            </div>
+                            <div class="tech-box">
+                                <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="2" fill="#00599C"/><text x="3.5" y="16" font-family="Arial" font-size="8" font-weight="bold" fill="#fff">C++</text></svg>
+                                <span>C++</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Frameworks & Libraries -->
+                    <div class="skill-group">
+                        <div class="skill-group-title">Frameworks & Libraries</div>
+                        <div class="tech-row">
+                            <div class="tech-box">
+                                <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2.5" fill="#61DAFB"/><ellipse cx="12" cy="12" rx="10" ry="4.2" stroke="#61DAFB" stroke-width="1.2" fill="none"/><ellipse cx="12" cy="12" rx="10" ry="4.2" stroke="#61DAFB" stroke-width="1.2" fill="none" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" stroke="#61DAFB" stroke-width="1.2" fill="none" transform="rotate(120 12 12)"/></svg>
+                                <span>React</span>
+                            </div>
+                            <div class="tech-box">
+                                <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7v10l9 5 9-5V7L12 2z" fill="#339933" opacity="0.9"/><text x="6.5" y="15.5" font-family="Arial" font-size="5.5" font-weight="bold" fill="#fff">Node</text></svg>
+                                <span>Node.js</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Styles & Markup -->
+                    <div class="skill-group">
+                        <div class="skill-group-title">Styles & Markup</div>
+                        <div class="tech-row">
+                            <div class="tech-box">
+                                <svg viewBox="0 0 24 24" fill="none"><path d="M3 2l1.7 19L12 23l7.3-2L21 2H3z" fill="#E34F26"/><path d="M12 21.5l5.9-1.6 1.4-16.9H12v18.5z" fill="#EF652A"/><path d="M12 13h-3.2l-.2-2.5H12V8H8.3L8 5h4V2.5H5.5L6.7 17 12 18.5V13z" fill="#fff"/><path d="M12 13v2.5l3.7-1 .4-4.5H12V13h3.9l-.3 2.5L12 16.5V13z" fill="#fff" opacity="0.8"/></svg>
+                                <span>HTML5</span>
+                            </div>
+                            <div class="tech-box">
+                                <svg viewBox="0 0 24 24" fill="none"><path d="M3 2l1.7 19L12 23l7.3-2L21 2H3z" fill="#1572B6"/><path d="M12 21.5l5.9-1.6 1.4-16.9H12v18.5z" fill="#33A9DC"/><path d="M12 13H8.8l-.2-2h3.4V8.5H6.5l.2 2h3l-.1 1.5H12V13zm0 0v2.5l-3.6-1-.3-2.5H6l.4 4.5L12 18.5V13z" fill="#fff"/></svg>
+                                <span>CSS3</span>
+                            </div>
+                            <div class="tech-box">
+                                <svg viewBox="0 0 24 24" fill="none"><path d="M12 6C9.6 6 8.1 7.2 7.5 9.6c.9-1.2 1.95-1.65 3.15-1.35.685.171 1.174.668 1.716 1.219C13.25 10.43 14.43 11.7 17 11.7c2.4 0 3.9-1.2 4.5-3.6-.9 1.2-1.95 1.65-3.15 1.35-.685-.171-1.174-.668-1.716-1.219C15.75 7.27 14.57 6 12 6zM7 11.7c-2.4 0-3.9 1.2-4.5 3.6.9-1.2 1.95-1.65 3.15-1.35.685.171 1.174.668 1.716 1.219C8.25 16.13 9.43 17.4 12 17.4c2.4 0 3.9-1.2 4.5-3.6-.9 1.2-1.95 1.65-3.15 1.35-.685-.171-1.174-.668-1.716-1.219C10.75 12.97 9.57 11.7 7 11.7z" fill="#38BDF8"/></svg>
+                                <span>Tailwind CSS</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tools & Databases -->
+                    <div class="skill-group">
+                        <div class="skill-group-title">Tools & Databases</div>
+                        <div class="tech-row">
+                            <div class="tech-box">
+                                <svg viewBox="0 0 24 24" fill="none"><path d="M22.17 10.76L13.24 1.83a2.79 2.79 0 00-3.95 0L7.45 3.67l2.5 2.5a3.31 3.31 0 014.18 4.21l2.41 2.41a3.31 3.31 0 11-1.41 1.41l-2.25-2.25v5.93a3.31 3.31 0 11-2 0V11.8a3.31 3.31 0 01-1.8-4.34L6.6 5.03 1.83 9.8a2.79 2.79 0 000 3.95l8.93 8.93a2.79 2.79 0 003.95 0l7.46-7.46a2.79 2.79 0 000-3.46z" fill="#F05032"/></svg>
+                                <span>Git</span>
+                            </div>
+                            <div class="tech-box">
+                                <svg viewBox="0 0 24 24" fill="none"><path d="M12 2C9 6 7 9 7 13c0 2.8 2.2 5 5 5s5-2.2 5-5c0-4-2-7-5-11z" fill="#47A248"/><path d="M12 4v16" stroke="#B8C0CC" stroke-width="1.2" stroke-linecap="round"/></svg>
+                                <span>MongoDB</span>
+                            </div>
+                            <div class="tech-box">
+                                <svg viewBox="0 0 24 24" fill="none"><path d="M5 20l3-13.5L11 11l2-9 6 18H5z" fill="#FFA000"/><path d="M5 20l3-13.5 3 4.5L5 20z" fill="#F57F17"/><path d="M11 11l2-9 6 18-8-9z" fill="#FFCA28"/></svg>
+                                <span>Firebase</span>
+                            </div>
+                            <div class="tech-box">
+                                <svg viewBox="0 0 24 24" fill="none"><path d="M8 2h4a4 4 0 010 8H8V2z" fill="#F24E1E"/><path d="M8 10h4a4 4 0 010 8H8v-8z" fill="#FF7262"/><path d="M8 18a4 4 0 008 0" fill="#1ABCFE"/><path d="M4 10a4 4 0 014-4v8a4 4 0 01-4-4z" fill="#0ACF83"/><path d="M8 2a4 4 0 100 8V2z" fill="#A259FF"/></svg>
+                                <span>Figma</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ===== RIGHT: Experience Rail ===== -->
+                <div class="exp-rail reveal d3">
+
+                    <div class="exp-rail-header">Career Timeline</div>
+
+                    <div class="exp-track">
+
+                        <div class="exp-node">
+                            <div class="exp-dot"></div>
+                            <div class="panel exp-content">
+                                <span class="exp-date">Jan 2024 — Present</span>
+                                <h3 class="exp-role">Frontend Developer Intern</h3>
+                                <p class="exp-company">Tech Solutions Co.</p>
+                                <p class="exp-desc">Building responsive web applications using React and Tailwind CSS. Collaborating with design teams to implement pixel-perfect UIs.</p>
+                            </div>
+                        </div>
+
+                        <div class="exp-node">
+                            <div class="exp-dot"></div>
+                            <div class="panel exp-content">
+                                <span class="exp-date">Jun 2023 — Dec 2023</span>
+                                <h3 class="exp-role">Freelance Web Developer</h3>
+                                <p class="exp-company">Self-Employed</p>
+                                <p class="exp-desc">Delivered custom websites for small businesses. Focused on performance, SEO, and modern design patterns.</p>
+                            </div>
+                        </div>
+
+                        <div class="exp-node">
+                            <div class="exp-dot"></div>
+                            <div class="panel exp-content">
+                                <span class="exp-date">Jan 2023 — May 2023</span>
+                                <h3 class="exp-role">Web Development Trainee</h3>
+                                <p class="exp-company">Digital Academy</p>
+                                <p class="exp-desc">Completed intensive training in full-stack web development covering HTML, CSS, JavaScript, React, and Node.js.</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================================
+    CV VIEWER
+    ============================================================ -->
+    <section id="cv">
+        <div class="container">
+
+            <span class="sec-tag reveal">Resume</span>
+            <h2 class="sec-title reveal d1">My <span class="grad-text">CV</span></h2>
+            <p class="sec-sub reveal d2">Browse my full curriculum vitae directly in-browser, or download a local copy.</p>
+
+            <div class="panel cv-panel reveal d3">
+
+                <div class="cv-actionbar">
+                    <div class="cv-meta">
+                        <div class="cv-meta-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="rgba(0,240,255,0.7)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="9" y1="13" x2="15" y2="13"/>
+                                <line x1="9" y1="17" x2="15" y2="17"/>
+                                <line x1="9" y1="9" x2="11" y2="9"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="cv-file-name">
+                                Ali_Hamza_CV.pdf
+                                <span>Curriculum Vitae — Software Engineer</span>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="assets/my-cv.pdf" download class="btn btn-primary btn-sm">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Download PDF
+                    </a>
+                </div>
+
+                <object data="assets/my-cv.pdf" type="application/pdf" class="cv-embed">
+                    <embed src="assets/my-cv.pdf" type="application/pdf" class="cv-embed">
+                        <div class="cv-fallback">
+                            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="rgba(0,240,255,0.3)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            <p>Your browser doesn't support inline PDF viewing.</p>
+                            <a href="assets/my-cv.pdf" target="_blank" class="btn btn-primary">Open CV in New Tab</a>
+                        </div>
+                    </embed>
+                </object>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================================
+    PROJECTS
+    ============================================================ -->
+    <section id="projects">
+        <div class="container">
+
+            <span class="sec-tag reveal">Projects</span>
+            <h2 class="sec-title reveal d1">Featured <span class="grad-text">Projects</span></h2>
+            <p class="sec-sub reveal d2">A selection of real-world builds spanning web applications and systems programming.</p>
+
+            <div class="projects-grid">
+
+                <div class="panel project-card reveal d1">
+                    <div class="project-banner">
+                        <span class="project-icon">🚚</span>
+                    </div>
+                    <div class="project-body">
+                        <h3 class="project-title">Amir Bilal Fleet System</h3>
+                        <p class="project-desc">Fleet management web application with modern responsive UI.</p>
+                        <div class="project-stack">
+                            <span class="project-tag">HTML</span>
+                            <span class="project-tag">CSS</span>
+                            <span class="project-tag">JavaScript</span>
+                        </div>
+                        <div class="project-actions">
+                            <a href="projects/amir-bilal-fleet-system.zip" download class="btn btn-ghost btn-sm">&#128229; Download Code</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel project-card reveal d2">
+                    <div class="project-banner">
+                        <span class="project-icon">🍽</span>
+                    </div>
+                    <div class="project-body">
+                        <h3 class="project-title">Restaurant Management System</h3>
+                        <p class="project-desc">Responsive restaurant management frontend system.</p>
+                        <div class="project-stack">
+                            <span class="project-tag">HTML</span>
+                            <span class="project-tag">CSS</span>
+                            <span class="project-tag">JavaScript</span>
+                        </div>
+                        <div class="project-actions">
+                            <a href="projects/restaurant-management-system.zip" download class="btn btn-ghost btn-sm">&#128229; Download Code</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel project-card reveal d3">
+                    <div class="project-banner">
+                        <span class="project-icon">⚔</span>
+                    </div>
+                    <div class="project-body">
+                        <h3 class="project-title">Battle Arena</h3>
+                        <p class="project-desc">C++ battle simulation game using object-oriented programming concepts.</p>
+                        <div class="project-stack">
+                            <span class="project-tag">C++</span>
+                            <span class="project-tag">OOP</span>
+                        </div>
+                        <div class="project-actions">
+                            <a href="projects/battle-arena.zip" download class="btn btn-ghost btn-sm">&#128229; Download Code</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel project-card reveal d4">
+                    <div class="project-banner">
+                        <span class="project-icon">🛡</span>
+                    </div>
+                    <div class="project-body">
+                        <h3 class="project-title">OOP Network Intrusion Detection System</h3>
+                        <p class="project-desc">C++ based Network Intrusion Detection System with packet monitoring and modular architecture.</p>
+                        <div class="project-stack">
+                            <span class="project-tag">C++</span>
+                            <span class="project-tag">Cyber Security</span>
+                        </div>
+                        <div class="project-actions">
+                            <a href="projects/oop-network-intrusion-detection-system-ali-hamza.zip" download class="btn btn-ghost btn-sm">&#128229; Download Code</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================================
+    CONTACT
+    ============================================================ -->
+    <section id="contact">
+        <div class="container">
+
+            <span class="sec-tag reveal">Contact</span>
+            <h2 class="sec-title reveal d1">Let's <span class="grad-text">Connect</span></h2>
+            <p class="sec-sub reveal d2">Open to internships, collaborations, and freelance opportunities.</p>
+
+            <div class="contact-grid">
+
+                <div class="contact-stack reveal d2">
+
+                    <div class="panel contact-item">
+                        <div class="contact-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="rgba(0,240,255,0.7)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                                <polyline points="22,6 12,13 2,6"/>
+                            </svg>
+                        </div>
+                        <div class="contact-detail">
+                            <h4>Email</h4>
+                            <p>mehunali.77@gmail.com</p>
+                        </div>
+                    </div>
+
+                    <div class="panel contact-item">
+                        <div class="contact-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="rgba(0,240,255,0.7)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012.18 1h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.91 8.91a16 16 0 006.18 6.18l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>
+                            </svg>
+                        </div>
+                        <div class="contact-detail">
+                            <h4>Phone</h4>
+                            <p>+92 317 6790558</p>
+                        </div>
+                    </div>
+
+                    <div class="panel contact-item">
+                        <div class="contact-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="rgba(0,240,255,0.7)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
+                                <circle cx="12" cy="10" r="3"/>
+                            </svg>
+                        </div>
+                        <div class="contact-detail">
+                            <h4>Location</h4>
+                            <p>Johar Town, Lahore</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="panel contact-form reveal d3">
+                    <div class="field-group">
+                        <label>Your Name</label>
+                        <input type="text" placeholder="John Doe">
+                    </div>
+                    <div class="field-group">
+                        <label>Your Email</label>
+                        <input type="email" placeholder="john@example.com">
+                    </div>
+                    <div class="field-group">
+                        <label>Message</label>
+                        <textarea placeholder="What's on your mind?"></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit">Send Message ↗</button>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============================================================
+    FOOTER
+    ============================================================ -->
+    <footer>
+        <span class="footer-brand">Ali <span>Hamza</span></span>
+        <span class="footer-copy">&copy; 2026 — Built with Passion</span>
+    </footer>
+
+    <!-- ============================================================
+    SCRIPTS
+    ============================================================ -->
+    <script>
+    /* ─────────────────────────────────────────────────────────────────
+       1. NAVBAR SCROLL
+    ───────────────────────────────────────────────────────────────── */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        navbar.classList.toggle('scrolled', window.scrollY > 50);
+    });
+    navbar.classList.toggle('scrolled', window.scrollY > 50);
+
+    /* ─────────────────────────────────────────────────────────────────
+       2. MOBILE NAV
+    ───────────────────────────────────────────────────────────────── */
+    function openMobile() {
+        document.getElementById('mobileNav').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeMobile() {
+        document.getElementById('mobileNav').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+    document.getElementById('mobileClose').addEventListener('click', closeMobile);
+
+    /* ─────────────────────────────────────────────────────────────────
+       3. SCROLL REVEAL
+    ───────────────────────────────────────────────────────────────── */
+    const revealEls = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -48px 0px' });
+    revealEls.forEach(el => revealObserver.observe(el));
+
+    /* ─────────────────────────────────────────────────────────────────
+       4. ROBOT CURSOR TRACKING
+       The robot head (robotWrap) tilts on mousemove globally.
+       Max rotation: ±18° on X-axis, ±22° on Y-axis.
+    ───────────────────────────────────────────────────────────────── */
+    (function initRobot() {
+        const robotWrap = document.getElementById('robotWrap');
+        if (!robotWrap) return;
+
+        // Current and target rotation values
+        let currentRX = 0, currentRY = 0;
+        let targetRX  = 0, targetRY  = 0;
+        let rafId = null;
+
+        const MAX_RY = 22;   // max yaw (left/right)  ° clamped
+        const MAX_RX = 14;   // max pitch (up/down)    ° clamped
+
+        window.addEventListener('mousemove', (e) => {
+            // Normalise mouse position to [-1, 1] across the full viewport
+            const nx = (e.clientX / window.innerWidth)  * 2 - 1;   // -1=left  +1=right
+            const ny = (e.clientY / window.innerHeight) * 2 - 1;   // -1=top   +1=bottom
+
+            // Map to rotation angles with clamping
+            targetRY =  nx * MAX_RY;          // positive nx → rotate right (+Y)
+            targetRX = -ny * MAX_RX;          // positive ny (cursor down) → tilt forward (-X)
+
+            // Clamp hard limits
+            targetRY = Math.max(-MAX_RY, Math.min(MAX_RY, targetRY));
+            targetRX = Math.max(-MAX_RX, Math.min(MAX_RX, targetRX));
+
+            if (!rafId) rafId = requestAnimationFrame(animateRobot);
+        });
+
+        // Smooth interpolation loop
+        function animateRobot() {
+            rafId = null;
+            const LERP = 0.08;  // lower = smoother/laggier, higher = snappier
+
+            currentRX += (targetRX - currentRX) * LERP;
+            currentRY += (targetRY - currentRY) * LERP;
+
+            // Apply 3D transform to the wrapper div
+            robotWrap.style.transform =
+                `perspective(700px) rotateX(${currentRX}deg) rotateY(${currentRY}deg)`;
+
+            // Keep running if still moving
+            const distX = Math.abs(targetRX - currentRX);
+            const distY = Math.abs(targetRY - currentRY);
+            if (distX > 0.05 || distY > 0.05) {
+                rafId = requestAnimationFrame(animateRobot);
+            }
+        }
+
+        // Reset gracefully when mouse leaves the window
+        document.addEventListener('mouseleave', () => {
+            targetRX = 0;
+            targetRY = 0;
+            if (!rafId) rafId = requestAnimationFrame(animateRobot);
+        });
+    })();
+
+    /* ─────────────────────────────────────────────────────────────────
+       5. CS PARTICLE NETWORK BACKGROUND CANVAS
+       Draws floating CS/SE symbols and a soft connection network.
+       GPU-accelerated via willChange + translate3d.
+    ───────────────────────────────────────────────────────────────── */
+    (function initParticles() {
+        const canvas = document.getElementById('bg-canvas');
+        const ctx    = canvas.getContext('2d');
+
+        // CS & SE themed symbols
+        const SYMBOLS = [
+            '{ }', '01', '< />', 'C++', 'SQL', 'AI', '[ ]',
+            'fn()', '=>',  '∑',   'if', 'for', 'API', 'CSS',
+            'git', 'ML',  '!==', 'npm', '#',  'λ',   '0x',
+            'TCP', 'JSON','HTTP','π',  '&&',  'int', 'null',
+            'var', '~/>', 'SSH', 'CLI', '::', 'BFS', 'DFS'
+        ];
+
+        let W, H, DPR;
+        let particles = [];
+        let rafId;
+
+        /* ── Sizing ─────────────────────────────────── */
+        function resize() {
+            DPR = Math.min(window.devicePixelRatio || 1, 2);
+            W = window.innerWidth;
+            H = window.innerHeight;
+            canvas.width  = W * DPR;
+            canvas.height = H * DPR;
+            canvas.style.width  = W + 'px';
+            canvas.style.height = H + 'px';
+            ctx.scale(DPR, DPR);
+        }
+
+        /* ── Particle factory ───────────────────────── */
+        function makeParticle(forceRandom) {
+            const size  = 9 + Math.random() * 6;          // font size px
+            const speed = 0.18 + Math.random() * 0.22;    // px/frame
+            const angle = Math.random() * Math.PI * 2;    // random drift direction
+
+            return {
+                x:    forceRandom ? Math.random() * W : Math.random() * W,
+                y:    forceRandom ? Math.random() * H : -20,
+                vx:   Math.cos(angle) * speed,
+                vy:   Math.sin(angle) * speed * 0.5 + 0.08, // slight downward bias
+                sym:  SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)],
+                size,
+                // Alternate between cyan tint and violet tint for variety
+                hue:  Math.random() < 0.65 ? '0,240,255' : '139,92,246',
+                // low base opacity so they're subtle
+                baseAlpha: 0.04 + Math.random() * 0.07,
+                alpha:     0,
+                fade:      'in',
+                life:      0,
+                maxLife:   300 + Math.random() * 400,
+            };
+        }
+
+        /* ── Init pool ──────────────────────────────── */
+        function initParticles() {
+            const count = Math.min(60, Math.floor((W * H) / 22000));
+            particles = [];
+            for (let i = 0; i < count; i++) {
+                const p = makeParticle(true);
+                p.alpha    = p.baseAlpha * Math.random();
+                p.life     = Math.random() * p.maxLife;
+                particles.push(p);
+            }
+        }
+
+        /* ── Draw connection lines between nearby particles ─ */
+        function drawConnections() {
+            const MAX_DIST = 160;
+            const len = particles.length;
+            for (let i = 0; i < len; i++) {
+                for (let j = i + 1; j < len; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < MAX_DIST) {
+                        const lineAlpha = (1 - dist / MAX_DIST) * 0.04;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(0,240,255,${lineAlpha})`;
+                        ctx.lineWidth   = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        /* ── Main render loop ───────────────────────── */
+        function render() {
+            ctx.clearRect(0, 0, W, H);
+
+            drawConnections();
+
+            particles.forEach((p, idx) => {
+                // Move
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life++;
+
+                // Fade in / out lifecycle
+                if (p.fade === 'in') {
+                    p.alpha = Math.min(p.baseAlpha, p.alpha + 0.0015);
+                    if (p.alpha >= p.baseAlpha) p.fade = 'hold';
+                } else if (p.fade === 'hold') {
+                    if (p.life >= p.maxLife - 80) p.fade = 'out';
+                } else {
+                    p.alpha = Math.max(0, p.alpha - 0.0018);
+                }
+
+                // Recycle if out of bounds or faded out
+                if (
+                    p.alpha <= 0 ||
+                    p.x < -60 || p.x > W + 60 ||
+                    p.y < -60 || p.y > H + 60
+                ) {
+                    particles[idx] = makeParticle(false);
+                    return;
+                }
+
+                // Draw
+                ctx.save();
+                ctx.font         = `500 ${p.size}px 'JetBrains Mono', monospace`;
+                ctx.fillStyle    = `rgba(${p.hue},${p.alpha.toFixed(3)})`;
+                ctx.textBaseline = 'middle';
+                ctx.fillText(p.sym, p.x, p.y);
+                ctx.restore();
+            });
+
+            rafId = requestAnimationFrame(render);
+        }
+
+        /* ── Boot ───────────────────────────────────── */
+        resize();
+        initParticles();
+        render();
+
+        window.addEventListener('resize', () => {
+            cancelAnimationFrame(rafId);
+            resize();
+            initParticles();
+            render();
+        });
+
+    })();
+    </script>
+
+</body>
+</html>
+HTMLEOF
+echo "Done"
+Output
+
+Done
